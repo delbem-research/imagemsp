@@ -29,7 +29,7 @@ const DIFFERENCES: DifferenceCard[] = [
     mark: '03',
     title: 'Estrutura age-friendly',
     description:
-      'Os temas seguem uma visão ampla do envelhecimento urbano, não apenas saúde.',
+      'Os temas seguem as oito dimensões da OMS, numa visão abrangente do envelhecimento urbano.',
   },
   {
     id: 'monitoring',

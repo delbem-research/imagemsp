@@ -1,41 +1,8 @@
-import { Box, Grid, Stack, Text } from '@chakra-ui/react';
+import { Box, Grid, LinkBox, LinkOverlay, Stack, Text } from '@chakra-ui/react';
+import NextLink from 'next/link';
 
 import SectionLayout from '../../../components/ui/SectionLayout';
-
-type QuestionCard = {
-  question: string;
-  description: string;
-  /** Decorative grid pattern color intensity (1–5). */
-  accent: number;
-};
-
-const CARDS: QuestionCard[] = [
-  {
-    question: 'Onde vivem mais pessoas idosas?',
-    description:
-      'Veja a distribuição da população idosa por território e faixa etária.',
-    accent: 1,
-  },
-  {
-    question: 'Onde serviços e infraestrutura não acompanham a demanda?',
-    description:
-      'Compare população, cuidado, mobilidade e infraestrutura urbana.',
-    accent: 2,
-  },
-  {
-    question: 'Como mobilidade, moradia e saúde se cruzam no território?',
-    description:
-      'Entenda relações entre saúde, moradia, transporte, segurança e participação social.',
-    accent: 3,
-  },
-  {
-    question:
-      'Quais regiões precisam de mais atenção, evidência e acompanhamento?',
-    description:
-      'Use evidências territoriais para orientar planejamento, monitoramento e pesquisa.',
-    accent: 4,
-  },
-];
+import { REVEAL_QUESTIONS } from '../_data/revealQuestions';
 
 /** Miniature cartographic micro-visual differentiating each card. */
 const CartographicMicro = ({ accent }: { accent: number }) => {
@@ -66,7 +33,8 @@ const CartographicMicro = ({ accent }: { accent: number }) => {
  * "What IMAGEM:SP reveals" — four question cards that turn product value into
  * concrete territorial questions.
  *
- * Informational only; each card does not require live data.
+ * A card whose question the map already answers links to that view; the
+ * others stay informational and look it.
  *
  * @example
  * <RevealQuestionCards />
@@ -76,7 +44,7 @@ const RevealQuestionCards = () => {
     <SectionLayout
       headingId="reveal-heading"
       eyebrow="O que o IMAGEM:SP revela"
-      heading="Perguntas territoriais, respostas em dados."
+      heading="Perguntas sobre territórios & respostas em dados."
       gap={10}
     >
       <Grid
@@ -87,10 +55,13 @@ const RevealQuestionCards = () => {
         }}
         gap={4}
       >
-        {CARDS.map((card) => {
+        {REVEAL_QUESTIONS.map((card) => {
           return (
-            <Stack
+            <LinkBox
               key={card.question}
+              display="flex"
+              flexDirection="column"
+              justifyContent="space-between"
               gap={4}
               p={6}
               borderRadius="card"
@@ -98,7 +69,17 @@ const RevealQuestionCards = () => {
               borderColor="border.default"
               bg="surface.raised"
               shadow="raised"
-              justify="space-between"
+              transition="border-color 0.2s, box-shadow 0.2s"
+              _hover={
+                card.href
+                  ? { borderColor: 'border.strong', shadow: 'card' }
+                  : undefined
+              }
+              _focusWithin={
+                card.href
+                  ? { outline: '2px solid', outlineColor: 'brand.fg' }
+                  : undefined
+              }
             >
               <Stack gap={3}>
                 <Text
@@ -107,14 +88,20 @@ const RevealQuestionCards = () => {
                   color="text.primary"
                   fontWeight="600"
                 >
-                  {card.question}
+                  {card.href ? (
+                    <LinkOverlay asChild _focusVisible={{ outline: 'none' }}>
+                      <NextLink href={card.href}>{card.question}</NextLink>
+                    </LinkOverlay>
+                  ) : (
+                    card.question
+                  )}
                 </Text>
                 <Text textStyle="body-sm" color="text.secondary">
                   {card.description}
                 </Text>
               </Stack>
               <CartographicMicro accent={card.accent} />
-            </Stack>
+            </LinkBox>
           );
         })}
       </Grid>

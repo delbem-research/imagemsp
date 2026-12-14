@@ -82,7 +82,7 @@ const sourceCodePro = Source_Code_Pro({
 
 const ROOT_TITLE = 'IMAGEM:SP — Mapa Interativo do Envelhecimento';
 const ROOT_DESCRIPTION =
-  'Atlas digital de inteligência territorial sobre o envelhecimento em São Paulo. Dados públicos para apoiar compreensão, pesquisa, planejamento e políticas baseadas em evidências.';
+  'Atlas digital de inteligência territorial sobre o envelhecimento em São Paulo. Dados públicos para apoiar pesquisa, planejamento, políticas públicas e compreensão social.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

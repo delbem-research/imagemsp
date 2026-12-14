@@ -234,7 +234,7 @@ The CI (`/.github/workflows/pr.yml`) runs on every pull request:
 
 1. `pnpm typecheck` — zero TypeScript errors
 2. `pnpm lint` — zero ESLint warnings
-3. `pnpm test` — minimum 10% coverage (branches, functions, lines, statements)
+3. `pnpm test` — coverage at or above the thresholds in `tests/unit/jest.config.ts`
 
 Coverage must never decrease — the threshold in `tests/unit/jest.config.ts` is updated with every code change.
 

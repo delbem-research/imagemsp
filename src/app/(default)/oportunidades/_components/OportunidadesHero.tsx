@@ -1,7 +1,8 @@
-import { Box, Flex, Grid, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, Link, Stack, Text } from '@chakra-ui/react';
 
 import Container from '../../../../components/ui/Container';
 import CtaLink from '../../../../components/ui/CtaLink';
+import { CONTACT_EMAIL, mailtoHref } from '../../../../config/contact';
 import { OPPORTUNITIES } from '../_data/opportunities';
 
 const AREA_CHIPS = [
@@ -11,6 +12,42 @@ const AREA_CHIPS = [
   'Envelhecimento e território',
   'Acessibilidade',
 ] as const;
+
+/**
+ * Where to write before a vacancy opens, and the invitation to propose a
+ * research partnership — both straight to the team's inbox.
+ */
+const ContactNotes = () => {
+  return (
+    <Stack gap={3} pt={4} borderTop="1px solid" borderColor="border.subtle">
+      <Text textStyle="caption" color="text.muted">
+        Novas vagas e bolsas são publicadas nesta página quando disponíveis.
+        Para interesse antecipado, escreva para{' '}
+        <Link
+          href={mailtoHref({ prefix: 'oportunidades' })}
+          color="link.default"
+          textDecoration="underline"
+          _hover={{ color: 'link.hover' }}
+        >
+          {CONTACT_EMAIL}
+        </Link>
+        .
+      </Text>
+      <Text textStyle="caption" color="text.muted">
+        Tem interesse em parcerias para pesquisas e projetos futuros?{' '}
+        <Link
+          href={mailtoHref({ prefix: 'parceria' })}
+          color="link.default"
+          textDecoration="underline"
+          _hover={{ color: 'link.hover' }}
+        >
+          Proponha uma parceria
+        </Link>
+        .
+      </Text>
+    </Stack>
+  );
+};
 
 /**
  * Opportunities page hero — establishes page purpose and current status above the fold.
@@ -78,7 +115,10 @@ const OportunidadesHero = () => {
                 </CtaLink>
               ) : (
                 <CtaLink
-                  href={`mailto:contato-imagemsp@usp.br?subject=${encodeURIComponent('[Interesse] IMAGEM:SP')}`}
+                  href={mailtoHref({
+                    prefix: 'oportunidades',
+                    detail: 'Interesse',
+                  })}
                 >
                   Enviar email de interesse
                 </CtaLink>
@@ -148,13 +188,7 @@ const OportunidadesHero = () => {
                 </Flex>
               </Stack>
 
-              <Box pt={4} borderTop="1px solid" borderColor="border.subtle">
-                <Text textStyle="caption" color="text.muted">
-                  Novas vagas e bolsas são publicadas nesta página quando
-                  disponíveis. Para interesse antecipado, envie um email à
-                  equipe.
-                </Text>
-              </Box>
+              <ContactNotes />
             </Stack>
           </Box>
         </Grid>

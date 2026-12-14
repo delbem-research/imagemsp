@@ -1,8 +1,7 @@
 import { Box, Link, Stack, Text } from '@chakra-ui/react';
 
 import Container from '../../../../components/ui/Container';
-
-const EMAIL = 'contato-imagemsp@usp.br';
+import { CONTACT_EMAIL, mailtoHref } from '../../../../config/contact';
 
 /**
  * Contact page primary email block — presents the official email above the fold.
@@ -54,16 +53,16 @@ const ContactEmailBlock = () => {
                 fontWeight="medium"
                 userSelect="all"
               >
-                {EMAIL}
+                {CONTACT_EMAIL}
               </Text>
               <Link
-                href={`mailto:${EMAIL}`}
+                href={mailtoHref({ prefix: 'geral' })}
                 color="link.default"
                 textDecoration="underline"
                 _hover={{ color: 'link.hover' }}
                 fontWeight="medium"
               >
-                Enviar email para {EMAIL}
+                Enviar email para {CONTACT_EMAIL}
               </Link>
               <Text textStyle="caption" color="text.muted">
                 Tempo estimado de resposta: até 5 dias úteis.

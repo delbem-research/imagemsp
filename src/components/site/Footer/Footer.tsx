@@ -58,8 +58,8 @@ const Footer = () => {
             {/* Mission statement */}
             <Text textStyle="body-sm" color="text.onFooterMuted" maxW="48ch">
               Atlas digital de inteligência territorial sobre o envelhecimento
-              em São Paulo. Dados públicos para apoiar compreensão, pesquisa,
-              planejamento e políticas baseadas em evidências.
+              em São Paulo. Dados públicos para apoiar pesquisa, planejamento,
+              políticas públicas e compreensão social.
             </Text>
           </Stack>
 

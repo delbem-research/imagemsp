@@ -58,9 +58,9 @@ const HeroSection = () => {
             </Stack>
 
             <Text textStyle="lead" color="text.secondary" maxW="44ch">
-              O IMAGEM:SP conecta dados públicos, indicadores urbanos e leitura
-              territorial para apoiar pesquisa, planejamento e políticas
-              públicas sobre envelhecimento.
+              O IMAGEM:SP conecta dados públicos e indicadores urbanos e permite
+              uma leitura territorial para apoiar pesquisa, planejamento e
+              implementação de políticas públicas sobre envelhecimento.
             </Text>
 
             <Flex

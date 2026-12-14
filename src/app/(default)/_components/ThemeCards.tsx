@@ -15,7 +15,7 @@ const THEMES: Theme[] = [
   {
     title: 'Saúde e cuidado',
     description:
-      'Cobertura de serviços de saúde, UBS, especialidades e cuidado domiciliar.',
+      'Cobertura de serviços de saúde: UBS, especialidades e cuidado domiciliar.',
   },
   {
     title: 'Mobilidade e acesso',
@@ -61,7 +61,7 @@ const ThemeCards = () => {
       headingId="themes-heading"
       eyebrow="Temas"
       heading="Oito dimensões do envelhecimento urbano."
-      body="Organizados pelos domínios das cidades amigas das pessoas idosas, não pela estrutura técnica dos dados."
+      body="O IMAGEM:SP fornece informações documentadas e organizadas segundo os domínios do Guia Global Cidade Amiga da Pessoa Idosa (OMS), para incentivar o envelhecimento ativo, saudável e com dignidade."
       bodyMaxW="50ch"
       gap={10}
     >

@@ -12,7 +12,7 @@ const STEPS: Step[] = [
   {
     number: 1,
     title: 'Busque um território',
-    description: 'Digite bairro, distrito ou região.',
+    description: 'Digite o nome do bairro, distrito ou região.',
   },
   {
     number: 2,
@@ -88,7 +88,7 @@ const HowItWorksSteps = () => {
     <SectionLayout
       headingId="how-heading"
       eyebrow="Como funciona"
-      heading="Do território à interpretação."
+      heading="Da busca pelo território à interpretação dos dados."
     >
       <Flex
         direction={{ base: 'column', md: 'row' }}

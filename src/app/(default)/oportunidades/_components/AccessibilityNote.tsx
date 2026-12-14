@@ -2,8 +2,7 @@ import { Box, Link, Text } from '@chakra-ui/react';
 
 import CtaLink from '../../../../components/ui/CtaLink';
 import SectionLayout from '../../../../components/ui/SectionLayout';
-
-const CONTACT_EMAIL = 'contato-imagemsp@usp.br';
+import { CONTACT_EMAIL, mailtoHref } from '../../../../config/contact';
 
 /**
  * Accessibility and inclusion note — communicates IMAGEM:SP's commitment to
@@ -37,7 +36,7 @@ const AccessibilityNote = () => {
 
       <Box>
         <Link
-          href={`mailto:${CONTACT_EMAIL}?subject=[Acessibilidade]`}
+          href={mailtoHref({ prefix: 'acessibilidade' })}
           color="link.default"
           textDecoration="underline"
           _hover={{ color: 'link.hover' }}
