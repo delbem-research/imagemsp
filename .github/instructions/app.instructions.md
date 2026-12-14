@@ -2,10 +2,6 @@
 applyTo: 'src/app/**,src/components/**,src/config/**,src/gateway.ts'
 ---
 
-Navigation links: team, go to the map, project overview, subprojects (axis?), open positions (join our team), news, opportunities (scholarships), contact,
-
-Home page: remove contractions
-
 # App
 
 ## Role

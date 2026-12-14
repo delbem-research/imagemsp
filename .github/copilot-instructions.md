@@ -22,7 +22,7 @@ When something breaks:
 
 ## Language
 
-The website default language is Portuguese (pt-BR), but all content this repository related to coding must be written in English: code identifiers, comments, commit messages, user-facing strings, documentation, error messages, and logs.
+Code identifiers, comments, commit messages, documentation, error messages and logs are written in English. The app's own UI text is written in pt-BR directly in the source; `i18n/lang/pt-BR.json` only translates the strings of the `@ttoss/*` packages (see `src/config/i18n.ts`).
 
 ## Function Arguments
 
@@ -50,17 +50,11 @@ When code diverges from a spec, convention, or "obvious best practice", treat th
 
 ## Reporting Out-of-Scope Issues
 
-If you spot improvements outside the current task (refactors, missing tests, stale docs, perf, security), open a separate GitHub issue with a clear title and rationale instead of expanding the current change.
+If you spot improvements outside the current task (refactors, missing tests, stale docs, perf, security), record them as a separate task in the Flow project (`CLAUDE.md` § Flow) instead of expanding the current change. Work in this repository is tracked in Flow, not in GitHub issues.
 
 ## Quality Assurance
 
-An implementation is complete only when **all** of the following pass without errors or warnings:
-
-```bash
-pnpm typecheck
-pnpm eslint --fix
-pnpm test
-```
+An implementation is complete only when the gates in `README.md` § Quality pass. The rules below are added on top of them.
 
 ### Tests
 
@@ -68,10 +62,7 @@ Unit tests live in `tests/unit/tests/` and mirror the source directory structure
 
 ### Coverage
 
-Coverage must never decrease. After any code change:
-
-1. Run `pnpm test` and read reported coverage.
-2. Update `coverageThreshold.global` in `tests/unit/jest.config.ts` to 0.01–0.1% below the new numbers. Never lower the values.
+After a code change, run `pnpm test`, then raise `coverageThreshold.global` in `tests/unit/jest.config.ts` to 0.01–0.1% below the new numbers. Never lower them.
 
 ### JSDoc on Exported Symbols
 
@@ -83,9 +74,8 @@ Every exported type, function, and React component must have JSDoc: parameters, 
 
 ### No Leftover Debug Output
 
-No `console.log` or `debugger` statements in committed code. Use a structured logger instead (see `debug-logging.instructions.md` if present).
+No `console.log` or `debugger` statements in app code. ESLint's `no-console` rule enforces this outside `scripts/`.
 
 ### Linting Workflow
 
-To fix issues in a single file: `pnpm eslint --fix path/to/file`.
-Stage your intended changes (`git add ...`) before running repo-wide lint, because lint-staged operates on the staged diff.
+To fix the issues in a single file, run `pnpm eslint --fix path/to/file`.
