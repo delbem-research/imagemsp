@@ -254,6 +254,7 @@ describe('health levels — the map', () => {
       colors: ['#000', '#111', '#222', '#333', '#444', '#555', '#666'],
       control: { items: [] } as never,
       view: { view: '2d', extrusionScale: 1, pitch: 0, bearing: 0 },
+      painted: true,
     });
     const level = MAP_LEVELS['supervisao-saude'];
     const layer = spec.layers?.[0];
@@ -278,6 +279,102 @@ describe('health levels — the map', () => {
         { geometryId: 21, value: 100 / 2000 },
       ],
     });
+  });
+
+  test('"Nenhum" swaps the area fill for the city outline, in 2D and 3D', () => {
+    const level = MAP_LEVELS['supervisao-saude'];
+    const specFor = ({
+      painted,
+      view,
+    }: {
+      painted: boolean;
+      view: '2d' | '3d';
+    }) => {
+      return buildSpec({
+        data: contract(),
+        level: 'supervisao-saude',
+        category: 'cumulative-total',
+        group: '65',
+        year: 2025,
+        zoom: 10,
+        overlays: { active: {}, data: {} } as never,
+        painted,
+        ages: [],
+        colors: ['#000', '#111', '#222', '#333', '#444', '#555', '#666'],
+        control: { items: [] } as never,
+        view: { view, extrusionScale: 1, pitch: 45, bearing: 0 },
+      });
+    };
+    // The outline's line layer, found by the file its source serves.
+    const outlineOf = (spec: ReturnType<typeof buildSpec>) => {
+      const source = spec.sources.find((candidate) => {
+        return (
+          'data' in candidate && candidate.data === '/municipio-sp.geojson'
+        );
+      });
+      return spec.layers.find((layer) => {
+        return layer.sourceId === source?.id && layer.geometry === 'line';
+      });
+    };
+
+    for (const view of ['2d', '3d'] as const) {
+      const spec = specFor({ painted: false, view });
+
+      // The overlays' layers stay: they are what the reader looks at then.
+      expect(
+        spec.layers.map((layer) => {
+          return layer.id;
+        })
+      ).not.toContain(level.layerId);
+      expect(spec.mapData).toEqual([]);
+      expect(outlineOf(spec)).toBeDefined();
+      // The geometry stays, so picking an indicator again refetches nothing.
+      expect(
+        spec.sources.some((source) => {
+          return source.id === level.sourceId;
+        })
+      ).toBe(true);
+      // An indicator paints the city's shape itself: no outline, no download.
+      expect(outlineOf(specFor({ painted: true, view }))).toBeUndefined();
+    }
+  });
+
+  test('"Nenhum" keeps the credits the area legend gave, OpenStreetMap first of all', () => {
+    // MapLibre's attribution is off, so a legend footer is where the basemap's
+    // ODbL credit lives — and under "Nenhum" there is no area legend.
+    const references = (overlays: Record<string, boolean>) => {
+      return (
+        buildSpec({
+          data: contract(),
+          level: 'distrito',
+          category: 'cumulative-total',
+          group: '65',
+          year: 2025,
+          zoom: 10,
+          overlays: { active: overlays, data: {} } as never,
+          painted: false,
+          ages: [],
+          colors: ['#000', '#111', '#222', '#333', '#444', '#555', '#666'],
+          control: { items: [] } as never,
+          view: { view: '2d', extrusionScale: 1, pitch: 0, bearing: 0 },
+        })
+          .layers.flatMap((layer) => {
+            return layer.legends ?? [];
+          })
+          // geovis draws a legend with no swatches only when it has a subtitle.
+          .filter((legend) => {
+            return legend.subtitle;
+          })
+          .map((legend) => {
+            return legend.reference ?? '';
+          })
+          .join(' ')
+      );
+    };
+
+    expect(references({})).toContain('OpenStreetMap');
+    expect(references({})).not.toContain('GeoSampa');
+    expect(references({ ubs: true })).toContain('GeoSampa');
   });
 
   test('the legend names the level and credits GeoSampa', () => {

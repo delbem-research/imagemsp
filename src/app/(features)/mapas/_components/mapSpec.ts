@@ -25,6 +25,7 @@ import { OVERLAYS } from '@/config/overlays';
 import { scaleOfferThresholds, thresholdsFor } from '@/config/thresholds';
 import type { MapsDataContract } from '@/data-gateway/schema';
 
+import { buildCityOutline } from './cityOutline';
 import { legendLabelFormat, legendReference } from './mapLegend';
 import type { Selection } from './mapSelection';
 import { renderTooltipContent, TOOLTIP_STYLE } from './mapTooltips';
@@ -446,6 +447,40 @@ const buildAreaLayer = ({
 };
 
 /**
+ * The painted level's fill layer and its joins: the indicator's and, in 3D,
+ * the population's.
+ *
+ * @param params - What `buildAreaLayer` takes.
+ * @returns The area's entries for the spec's `sources` (none: its level's
+ * source is always there), `layers` and `mapData`.
+ */
+const buildArea = (params: Parameters<typeof buildAreaLayer>[0]) => {
+  const { level, rows, extrusion } = params;
+  const areas = MAP_LEVELS[level];
+
+  return {
+    sources: [],
+    layers: [buildAreaLayer(params)],
+    mapData: [
+      // geovis MapDataRow is strictly `{ geometryId, value }` and its runtime
+      // schema sets `additionalProperties: false`. The derived row also carries
+      // `name`, `count` and `totalCount` for the tooltip, so those must be
+      // stripped here or the spec is rejected and the map never renders. The
+      // tooltip is unaffected: it reads the full rows.
+      {
+        mapDataId: areas.mapDataId,
+        mapId: areas.sourceId,
+        data: rows.map(({ geometryId, value }) => {
+          return { geometryId, value };
+        }),
+      },
+      // Only in 3D (see `buildExtrusion`).
+      ...extrusion.mapData,
+    ],
+  };
+};
+
+/**
  * Builds a GeoVis VisualizationSpec for rendering a choropleth map, including a
  * spec-driven hover tooltip on the area layer.
  *
@@ -484,6 +519,10 @@ const buildAreaLayer = ({
  * shared link switched on.
  * @param params.view - The "Visualização" choice and its 3D adjustments (see
  * `viewSettingsOf` and `buildExtrusion`).
+ * @param params.painted - Whether the indicator paints the areas: under the
+ * "Indicador" menu's "Nenhum" the map shows the basemap, the city's outline
+ * and the layers alone, so the area layer and its joins leave the spec. The sources stay, so picking
+ * an indicator again refetches no geometry.
  * @returns A complete VisualizationSpec for GeoVis rendering.
  */
 export const buildSpec = ({
@@ -494,6 +533,7 @@ export const buildSpec = ({
   overlays,
   control,
   view,
+  painted,
   ...indicator
 }: {
   data: MapsDataContract;
@@ -507,6 +547,7 @@ export const buildSpec = ({
   colors: string[];
   control: NonNullable<VisualizationSpec['control']>;
   view: ViewSettings;
+  painted: boolean;
 }): VisualizationSpec => {
   const { level, note } = paintedLevelFor({ data, level: selectedLevel, year });
   const areas = MAP_LEVELS[level];
@@ -526,6 +567,25 @@ export const buildSpec = ({
     ages: indicator.ages,
   });
 
+  // The area legend credits the overlays to GeoSampa; a heatmap credits its
+  // own source in its own legend.
+  const overlaysOn = OVERLAYS.some((config) => {
+    return config.kind !== 'heatmap' && overlays.active[config.id];
+  });
+  const area = painted
+    ? buildArea({
+        data,
+        level,
+        year,
+        rows,
+        thresholds,
+        extrusion,
+        notes: [note, extrusion.note],
+        overlays: overlaysOn,
+        indicator,
+      })
+    : buildCityOutline(overlaysOn);
+
   return {
     ...BASE_SPEC,
     view: {
@@ -542,43 +602,14 @@ export const buildSpec = ({
       ...extrusion.angles,
       cameraAngleTransitionMs: CAMERA_ANGLE_TRANSITION_MS,
     },
-    sources: [...LEVEL_SOURCES, ...overlayLayers.sources],
+    sources: [...LEVEL_SOURCES, ...area.sources, ...overlayLayers.sources],
     layers: [
-      buildAreaLayer({
-        data,
-        level,
-        year,
-        rows,
-        thresholds,
-        extrusion,
-        notes: [note, extrusion.note],
-        // The area legend credits the overlays to GeoSampa; a heatmap credits
-        // its own source in its own legend.
-        overlays: OVERLAYS.some((config) => {
-          return config.kind !== 'heatmap' && overlays.active[config.id];
-        }),
-        indicator,
-      }),
+      ...area.layers,
       // Last, so the overlays draw above the area fill.
       ...overlayLayers.layers,
     ],
     control,
     images: overlayLayers.images,
-    mapData: [
-      // geovis MapDataRow is strictly `{ geometryId, value }` and its runtime
-      // schema sets `additionalProperties: false`. The derived row also carries
-      // `name`, `count` and `totalCount` for the tooltip, so those must be
-      // stripped here or the spec is rejected and the map never renders. The
-      // tooltip is unaffected: it reads the full rows.
-      {
-        mapDataId: areas.mapDataId,
-        mapId: areas.sourceId,
-        data: rows.map(({ geometryId, value }) => {
-          return { geometryId, value };
-        }),
-      },
-      // Only in 3D (see `buildExtrusion`).
-      ...extrusion.mapData,
-    ],
+    mapData: area.mapData,
   };
 };

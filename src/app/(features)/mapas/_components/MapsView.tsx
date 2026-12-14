@@ -34,7 +34,7 @@ import {
 } from './mapSelection';
 import { buildSpec, viewSettingsOf } from './mapSpec';
 import NearbyServicesPanel from './NearbyServicesPanel';
-import { overlaysStore } from './overlaysStore';
+import { useOverlays } from './overlaysStore';
 import { useColorSettings } from './useColorSettings';
 import { useInitialMapUrlState, useMapUrlSync } from './useMapUrlState';
 import {
@@ -210,11 +210,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
    * Written by `MapPanel` when a layer toggle flips, and by the store's own
    * requests when they land (see `overlaysStore`).
    */
-  const overlays = React.useSyncExternalStore(
-    overlaysStore.subscribe,
-    overlaysStore.getSnapshot,
-    overlaysStore.getServerSnapshot
-  );
+  const overlays = useOverlays();
 
   // The address follows the selection and the layers switched on.
   useMapUrlSync({
@@ -247,6 +243,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
       colors,
       control: layerControl,
       view: viewSettingsOf({ view, extrusionScale, pitch, bearing }),
+      painted: selection.painted,
     });
   }, [
     mapsData,
@@ -263,6 +260,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
     extrusionScale,
     pitch,
     bearing,
+    selection.painted,
   ]);
 
   /*
@@ -294,6 +292,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
       level: selection.level,
       category: selection.category,
       group: selection.group,
+      painted: selection.painted,
       age: selection.age,
       years: mapsData.years,
       defaultYear,
@@ -317,6 +316,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
     selection.level,
     selection.category,
     selection.group,
+    selection.painted,
     selection.age,
     mapsData.years,
     defaultYear,

@@ -33,6 +33,13 @@ export const CATEGORY_MENU_ID = 'category';
 export const GROUP_MENU_ID = 'group';
 export const YEAR_MENU_ID = 'year';
 
+/**
+ * The "Indicador" menu's "Nenhum": no indicator paints the areas, so the map
+ * shows the basemap and the layers alone — what the reader wants when looking
+ * at the services, or around a pin.
+ */
+export const NO_INDICATOR = 'none';
+
 // The age menu id and lists moved to `filtersSection` and `ageOptions`;
 // re-exported so callers keep one import.
 export {
@@ -62,7 +69,11 @@ export {
 const VARIATIONS_SECTION_ID = 'Variações';
 const TIMELINE_SECTION_ID = 'Linha do tempo';
 
-const CATEGORY_OPTIONS: { value: Category; label: string; icon: string }[] = [
+const CATEGORY_OPTIONS: {
+  value: Category | typeof NO_INDICATOR;
+  label: string;
+  icon: string;
+}[] = [
   {
     value: 'cumulative-total',
     label: 'taxa cumulativa (% do total)',
@@ -97,6 +108,8 @@ const CATEGORY_OPTIONS: { value: Category; label: string; icon: string }[] = [
     label: 'lazer (por 10 mil idosos)',
     icon: ICONS.soccerBall,
   },
+  // The basemap alone, as the "Mapa" icon says.
+  { value: NO_INDICATOR, label: 'Nenhum', icon: ICONS.mapTrifold },
 ];
 
 /**
@@ -106,8 +119,8 @@ const CATEGORY_OPTIONS: { value: Category; label: string; icon: string }[] = [
  */
 const TIMELINE_CATEGORIES: Category[] = CATEGORY_OPTIONS.map((option) => {
   return option.value;
-}).filter((category) => {
-  return !isOfferCategory(category);
+}).filter((category): category is Category => {
+  return category !== NO_INDICATOR && !isOfferCategory(category);
 });
 
 /**
@@ -471,6 +484,8 @@ const HIDDEN_SLOTS: GeovisWorkspaceConfig['slots'] = {
  * @param params.level - The selected geographic level.
  * @param params.category - The selected demographic category.
  * @param params.group - The selected age group.
+ * @param params.painted - Whether the indicator paints the areas: `false`
+ * holds the menu on "Nenhum" and drops the service block.
  * @param params.age - The offer indicators' selected age group.
  * @param params.years - Projection years available, ascending and evenly
  * spaced; drives the timeline's `min`, `max` and `step`.
@@ -494,6 +509,7 @@ export const buildWorkspaceConfig = ({
   level,
   category,
   group,
+  painted = true,
   age = DEFAULT_AGE,
   years,
   defaultYear,
@@ -505,6 +521,7 @@ export const buildWorkspaceConfig = ({
   level: MapLevel;
   category: Category;
   group: Group;
+  painted?: boolean;
   age?: AgeGroup;
   years: number[];
   defaultYear: number;
@@ -560,11 +577,11 @@ export const buildWorkspaceConfig = ({
                   // it must stay in sync with the selection record in `MapsView`.
                   menuId: CATEGORY_MENU_ID,
                   variations: CATEGORY_OPTIONS,
-                  defaultValue: category,
+                  defaultValue: painted ? category : NO_INDICATOR,
                 },
               },
               // The offer indicators count one kind of facility.
-              ...(isOfferCategory(category)
+              ...(painted && isOfferCategory(category)
                 ? [buildServiceBlock({ category, group })]
                 : []),
             ],
