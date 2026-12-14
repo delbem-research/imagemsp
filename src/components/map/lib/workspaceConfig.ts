@@ -30,6 +30,8 @@ import {
 
 /** Menu ids used by the GeovisWorkspace left sidebar and selection record. */
 export const CATEGORY_MENU_ID = 'category';
+export const GROUP_MENU_ID = 'group';
+export const YEAR_MENU_ID = 'year';
 
 /**
  * The "Indicador" menu's "Nenhum": no indicator paints the areas, so the map
@@ -37,8 +39,6 @@ export const CATEGORY_MENU_ID = 'category';
  * at the services, or around a pin.
  */
 export const NO_INDICATOR = 'none';
-export const GROUP_MENU_ID = 'group';
-export const YEAR_MENU_ID = 'year';
 
 // The age menu id and lists moved to `filtersSection` and `ageOptions`;
 // re-exported so callers keep one import.

@@ -254,6 +254,7 @@ describe('health levels — the map', () => {
       colors: ['#000', '#111', '#222', '#333', '#444', '#555', '#666'],
       control: { items: [] } as never,
       view: { view: '2d', extrusionScale: 1, pitch: 0, bearing: 0 },
+      painted: true,
     });
     const level = MAP_LEVELS['supervisao-saude'];
     const layer = spec.layers?.[0];

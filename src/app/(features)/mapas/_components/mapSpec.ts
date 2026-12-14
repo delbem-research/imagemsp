@@ -530,7 +530,7 @@ export const buildSpec = ({
   overlays,
   control,
   view,
-  painted = true,
+  painted,
   ...indicator
 }: {
   data: MapsDataContract;
@@ -544,7 +544,7 @@ export const buildSpec = ({
   colors: string[];
   control: NonNullable<VisualizationSpec['control']>;
   view: ViewSettings;
-  painted?: boolean;
+  painted: boolean;
 }): VisualizationSpec => {
   const { level, note } = paintedLevelFor({ data, level: selectedLevel, year });
   const areas = MAP_LEVELS[level];
@@ -564,9 +564,8 @@ export const buildSpec = ({
     ages: indicator.ages,
   });
 
-  const area = !painted
-    ? { layers: [], mapData: [] }
-    : buildArea({
+  const area = painted
+    ? buildArea({
         data,
         level,
         year,
@@ -580,7 +579,8 @@ export const buildSpec = ({
           return config.kind !== 'heatmap' && overlays.active[config.id];
         }),
         indicator,
-      });
+      })
+    : { layers: [], mapData: [] };
 
   return {
     ...BASE_SPEC,

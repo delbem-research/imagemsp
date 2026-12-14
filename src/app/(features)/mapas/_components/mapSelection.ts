@@ -270,13 +270,11 @@ export const nextSelection = ({
   const level = isMapLevel(reportedLevel) ? reportedLevel : prev.level;
 
   // "Nenhum" stops painting and keeps the indicator, so `category` stays one.
-  const reportedCategory = next[CATEGORY_MENU_ID];
+  const reported = next[CATEGORY_MENU_ID];
   const painted =
-    reportedCategory === undefined
-      ? prev.painted
-      : reportedCategory !== NO_INDICATOR;
+    reported === undefined ? prev.painted : reported !== NO_INDICATOR;
   const category = (
-    painted ? (reportedCategory ?? prev.category) : prev.category
+    painted ? (reported ?? prev.category) : prev.category
   ) as Category;
   const group = !isOfferCategory(category)
     ? prev.group
