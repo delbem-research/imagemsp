@@ -516,9 +516,10 @@ const buildArea = (params: Parameters<typeof buildAreaLayer>[0]) => {
  * shared link switched on.
  * @param params.view - The "Visualização" choice and its 3D adjustments (see
  * `viewSettingsOf` and `buildExtrusion`).
- * @param params.searching - Whether a search around a pin is shown: it draws
- * on the basemap alone, so the area layer and its joins leave the spec. The
- * sources stay, so clearing the search refetches no geometry.
+ * @param params.painted - Whether the indicator paints the areas: under the
+ * "Indicador" menu's "Nenhum" the map shows the basemap and the layers alone,
+ * so the area layer and its joins leave the spec. The sources stay, so picking
+ * an indicator again refetches no geometry.
  * @returns A complete VisualizationSpec for GeoVis rendering.
  */
 export const buildSpec = ({
@@ -529,7 +530,7 @@ export const buildSpec = ({
   overlays,
   control,
   view,
-  searching = false,
+  painted = true,
   ...indicator
 }: {
   data: MapsDataContract;
@@ -543,7 +544,7 @@ export const buildSpec = ({
   colors: string[];
   control: NonNullable<VisualizationSpec['control']>;
   view: ViewSettings;
-  searching?: boolean;
+  painted?: boolean;
 }): VisualizationSpec => {
   const { level, note } = paintedLevelFor({ data, level: selectedLevel, year });
   const areas = MAP_LEVELS[level];
@@ -563,7 +564,7 @@ export const buildSpec = ({
     ages: indicator.ages,
   });
 
-  const area = searching
+  const area = !painted
     ? { layers: [], mapData: [] }
     : buildArea({
         data,

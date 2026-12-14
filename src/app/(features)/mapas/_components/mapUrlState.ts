@@ -39,6 +39,9 @@ const CATEGORY_SLUGS: Record<Category, string> = {
   'leisure-65plus': 'lazer',
 };
 
+/** The "Indicador" menu's "Nenhum" in a link. */
+const NO_INDICATOR_SLUG = 'nenhum';
+
 /** "Todos" reads better in a link than the `65` it stands for. */
 const AGE_SLUGS: Partial<Record<AgeGroup, string>> = { '65': 'todos' };
 
@@ -200,11 +203,13 @@ export const mapUrlStateFromSearch = ({
 }): MapUrlState => {
   const params = new URLSearchParams(search);
 
-  const category = categoryFrom(params.get('indicador')) ?? defaults.category;
+  const indicator = params.get('indicador');
+  const category = categoryFrom(indicator) ?? defaults.category;
 
   const selection: Selection = {
     level: levelFrom(params.get('recorte')) ?? defaults.level,
     category,
+    painted: indicator !== NO_INDICATOR_SLUG,
     group: groupFrom(category, params.get('servico')) ?? defaults.group,
     year: yearFrom(params.get('ano'), years) ?? defaults.year,
     age: ageFor({
@@ -269,7 +274,7 @@ export const mapUrlParams = ({
   state: MapUrlState;
   defaults: Selection;
 }): [string, string][] => {
-  const offer = isOfferCategory(selection.category);
+  const offer = selection.painted && isOfferCategory(selection.category);
   // The first age the indicator lists, which is where a link without one lands.
   const defaultAge = ageFor({ category: selection.category, age: DEFAULT_AGE });
 
@@ -278,7 +283,9 @@ export const mapUrlParams = ({
     [
       'indicador',
       unlessDefault(
-        CATEGORY_SLUGS[selection.category],
+        selection.painted
+          ? CATEGORY_SLUGS[selection.category]
+          : NO_INDICATOR_SLUG,
         CATEGORY_SLUGS[defaults.category]
       ),
     ],

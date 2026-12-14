@@ -35,7 +35,6 @@ import {
 import { buildSpec, viewSettingsOf } from './mapSpec';
 import NearbyServicesPanel from './NearbyServicesPanel';
 import { useOverlays } from './overlaysStore';
-import { useSearching } from './searchStore';
 import { useColorSettings } from './useColorSettings';
 import { useInitialMapUrlState, useMapUrlSync } from './useMapUrlState';
 import {
@@ -213,9 +212,6 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
    */
   const overlays = useOverlays();
 
-  // Written by `MapPanel` as a search around a pin opens and clears.
-  const searching = useSearching();
-
   // The address follows the selection and the layers switched on.
   useMapUrlSync({
     selection,
@@ -247,7 +243,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
       colors,
       control: layerControl,
       view: viewSettingsOf({ view, extrusionScale, pitch, bearing }),
-      searching,
+      painted: selection.painted,
     });
   }, [
     mapsData,
@@ -264,7 +260,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
     extrusionScale,
     pitch,
     bearing,
-    searching,
+    selection.painted,
   ]);
 
   /*
@@ -296,6 +292,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
       level: selection.level,
       category: selection.category,
       group: selection.group,
+      painted: selection.painted,
       age: selection.age,
       years: mapsData.years,
       defaultYear,
@@ -319,6 +316,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
     selection.level,
     selection.category,
     selection.group,
+    selection.painted,
     selection.age,
     mapsData.years,
     defaultYear,

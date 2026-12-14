@@ -36,6 +36,7 @@ import {
   getDefaultService,
   GROUP_MENU_ID,
   LEVEL_MENU_ID,
+  NO_INDICATOR,
   YEAR_MENU_ID,
 } from '@/components/map/lib/workspaceConfig';
 import { isOfferCategory, OFFER_YEAR } from '@/config/offer';
@@ -82,6 +83,11 @@ export const initialYear = (years: number[]): number => {
 export type Selection = {
   level: MapLevel;
   category: Category;
+  /**
+   * Whether `category` paints the areas — `false` under the "Indicador" menu's
+   * "Nenhum", which keeps `category` as the indicator the reader comes back to.
+   */
+  painted: boolean;
   group: Group;
   year: number;
   age: AgeGroup;
@@ -114,6 +120,7 @@ export const defaultSelection = (years: number[]): Selection => {
   return {
     level: 'distrito',
     category: 'cumulative-total',
+    painted: true,
     // The offer indicators' service; the share ones read the age group.
     group: 'ubs',
     year: initialYear(years),
@@ -167,7 +174,7 @@ export const selectionVariables = (
 ): Record<string, string> => {
   return {
     [LEVEL_MENU_ID]: selection.level,
-    [CATEGORY_MENU_ID]: selection.category,
+    [CATEGORY_MENU_ID]: selection.painted ? selection.category : NO_INDICATOR,
     [GROUP_MENU_ID]: selection.group,
     // The timeline publishes and reads its value as a string.
     [YEAR_MENU_ID]: String(selection.year),
@@ -262,7 +269,15 @@ export const nextSelection = ({
   const reportedLevel = next[LEVEL_MENU_ID];
   const level = isMapLevel(reportedLevel) ? reportedLevel : prev.level;
 
-  const category = (next[CATEGORY_MENU_ID] ?? prev.category) as Category;
+  // "Nenhum" stops painting and keeps the indicator, so `category` stays one.
+  const reportedCategory = next[CATEGORY_MENU_ID];
+  const painted =
+    reportedCategory === undefined
+      ? prev.painted
+      : reportedCategory !== NO_INDICATOR;
+  const category = (
+    painted ? (reportedCategory ?? prev.category) : prev.category
+  ) as Category;
   const group = !isOfferCategory(category)
     ? prev.group
     : category === prev.category
@@ -278,6 +293,7 @@ export const nextSelection = ({
   return {
     level,
     category,
+    painted,
     group,
     year,
     age,

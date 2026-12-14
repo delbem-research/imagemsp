@@ -100,6 +100,14 @@ describe('mapUrlStateFromSearch', () => {
     expect(read('?esquerda=ubs').split).toBeNull();
   });
 
+  test('reads "nenhum" as no indicator, over the default one', () => {
+    expect(read('?indicador=nenhum&idade=75').selection).toEqual({
+      ...defaults,
+      painted: false,
+      age: '75',
+    });
+  });
+
   test('reads a service under an offer indicator only', () => {
     expect(read('?indicador=saude&servico=samu').selection.group).toBe('samu');
     expect(read('?indicador=saude&servico=nada').selection.group).toBe('ubs');
@@ -181,6 +189,36 @@ describe('mapUrlParams', () => {
       ['modo', 'dividido'],
       ['direita', 'ubs'],
     ]);
+  });
+
+  test('writes no indicator as "nenhum", without its service', () => {
+    expect(
+      mapUrlParams({
+        state: {
+          selection: {
+            ...defaults,
+            category: 'health-65plus',
+            group: 'samu',
+            painted: false,
+          },
+          overlays: ['ubs'],
+          split: null,
+        },
+        defaults,
+      })
+    ).toEqual([
+      ['indicador', 'nenhum'],
+      ['camadas', 'ubs'],
+    ]);
+  });
+
+  test('round-trips no indicator through the address', () => {
+    const state = read('?indicador=nenhum&camadas=hospitais');
+    const search = new URLSearchParams(
+      mapUrlParams({ state, defaults })
+    ).toString();
+
+    expect(read(search)).toEqual(state);
   });
 
   test('round-trips through the address', () => {
