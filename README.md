@@ -181,6 +181,7 @@ The "Recorte" chips, in the "Filtros" tab, paint the choropleth by district, sub
 ```bash
 node scripts/generateSubprefeituras.ts          # subprefeituras.json + subprefeituras.geojson
 node scripts/generateHealthTerritoriesData.ts   # health-divisions.json + CRS/STS GeoJSON, and the UBS and Saúde da Família overlays
+node scripts/generateCityOutline.ts             # municipio-sp.geojson, the city outline drawn under the "Nenhum" indicator
 ```
 
 The subprefeitura division is versioned by year (Sapopemba split from Vila Prudente in 2013). The health division has no history in GeoSampa, so today's applies to the whole series. No GeoSampa layer tags a district with its STS, so the generator assigns each district by area and fails if any falls less than 95% inside one STS, or if its STS and CRS disagree.

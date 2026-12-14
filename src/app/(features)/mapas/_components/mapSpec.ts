@@ -25,6 +25,7 @@ import { OVERLAYS } from '@/config/overlays';
 import { scaleOfferThresholds, thresholdsFor } from '@/config/thresholds';
 import type { MapsDataContract } from '@/data-gateway/schema';
 
+import { buildCityOutline } from './cityOutline';
 import { legendLabelFormat, legendReference } from './mapLegend';
 import type { Selection } from './mapSelection';
 import { renderTooltipContent, TOOLTIP_STYLE } from './mapTooltips';
@@ -68,32 +69,6 @@ const LEVEL_SOURCES = MAP_LEVEL_IDS.map((id) => {
   const { sourceId, geojson } = MAP_LEVELS[id];
   return { id: sourceId, type: 'geojson' as const, data: geojson };
 });
-
-/**
- * What the map draws under the "Indicador" menu's "Nenhum" in place of the
- * area layer: the city's outline, so the basemap still shows where São Paulo
- * ends. Its source joins the spec only then, so a painted map never downloads
- * it (see `scripts/generateCityOutline.ts`).
- */
-const CITY_OUTLINE = {
-  sources: [
-    {
-      id: 'sp-municipio',
-      type: 'geojson' as const,
-      data: '/municipio-sp.geojson',
-    },
-  ],
-  layers: [
-    {
-      id: 'sp-municipio-outline',
-      sourceId: 'sp-municipio',
-      geometry: 'line' as const,
-      // The darkest step of the default blue ramp, as the areas' darkest class.
-      paint: { lineColor: '#08306B', lineWidth: 2 },
-    },
-  ],
-  mapData: [],
-};
 
 /** How long the camera eases between pitches and bearings, in milliseconds. */
 const CAMERA_ANGLE_TRANSITION_MS = 600;
@@ -592,6 +567,11 @@ export const buildSpec = ({
     ages: indicator.ages,
   });
 
+  // The area legend credits the overlays to GeoSampa; a heatmap credits its
+  // own source in its own legend.
+  const overlaysOn = OVERLAYS.some((config) => {
+    return config.kind !== 'heatmap' && overlays.active[config.id];
+  });
   const area = painted
     ? buildArea({
         data,
@@ -601,14 +581,10 @@ export const buildSpec = ({
         thresholds,
         extrusion,
         notes: [note, extrusion.note],
-        // The area legend credits the overlays to GeoSampa; a heatmap credits
-        // its own source in its own legend.
-        overlays: OVERLAYS.some((config) => {
-          return config.kind !== 'heatmap' && overlays.active[config.id];
-        }),
+        overlays: overlaysOn,
         indicator,
       })
-    : CITY_OUTLINE;
+    : buildCityOutline(overlaysOn);
 
   return {
     ...BASE_SPEC,

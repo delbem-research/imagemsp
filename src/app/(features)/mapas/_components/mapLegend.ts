@@ -64,7 +64,9 @@ const SOURCES = {
  * - **OpenStreetMap**, for the basemap: the spec sets
  *   `attributionControlEnabled: false` (see `BASE_SPEC` in `mapSpec`), and
  *   OpenFreeMap's tiles are OpenStreetMap data under the ODbL, whose
- *   attribution this footer gives instead. The two must change together.
+ *   attribution this footer gives instead. The two must change together, and
+ *   the map must always show a legend carrying this footer: the area legend,
+ *   or under "Nenhum" the city outline's (see `buildCityOutline`).
  *
  * @param params.level - The geographic level painted.
  * @param params.overlays - Whether any overlay is on.

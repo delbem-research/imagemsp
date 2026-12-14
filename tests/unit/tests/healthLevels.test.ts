@@ -339,6 +339,44 @@ describe('health levels — the map', () => {
     }
   });
 
+  test('"Nenhum" keeps the credits the area legend gave, OpenStreetMap first of all', () => {
+    // MapLibre's attribution is off, so a legend footer is where the basemap's
+    // ODbL credit lives — and under "Nenhum" there is no area legend.
+    const references = (overlays: Record<string, boolean>) => {
+      return (
+        buildSpec({
+          data: contract(),
+          level: 'distrito',
+          category: 'cumulative-total',
+          group: '65',
+          year: 2025,
+          zoom: 10,
+          overlays: { active: overlays, data: {} } as never,
+          painted: false,
+          ages: [],
+          colors: ['#000', '#111', '#222', '#333', '#444', '#555', '#666'],
+          control: { items: [] } as never,
+          view: { view: '2d', extrusionScale: 1, pitch: 0, bearing: 0 },
+        })
+          .layers.flatMap((layer) => {
+            return layer.legends ?? [];
+          })
+          // geovis draws a legend with no swatches only when it has a subtitle.
+          .filter((legend) => {
+            return legend.subtitle;
+          })
+          .map((legend) => {
+            return legend.reference ?? '';
+          })
+          .join(' ')
+      );
+    };
+
+    expect(references({})).toContain('OpenStreetMap');
+    expect(references({})).not.toContain('GeoSampa');
+    expect(references({ ubs: true })).toContain('GeoSampa');
+  });
+
   test('the legend names the level and credits GeoSampa', () => {
     expect(
       mapDescription({
