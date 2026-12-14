@@ -280,6 +280,41 @@ describe('health levels — the map', () => {
     });
   });
 
+  test('a proximity search takes the area fill off the map, in 2D and 3D', () => {
+    const level = MAP_LEVELS['supervisao-saude'];
+
+    for (const view of ['2d', '3d'] as const) {
+      const spec = buildSpec({
+        data: contract(),
+        level: 'supervisao-saude',
+        category: 'cumulative-total',
+        group: '65',
+        year: 2025,
+        zoom: 10,
+        overlays: { active: {}, data: {} } as never,
+        searching: true,
+        ages: [],
+        colors: ['#000', '#111', '#222', '#333', '#444', '#555', '#666'],
+        control: { items: [] } as never,
+        view: { view, extrusionScale: 1, pitch: 45, bearing: 0 },
+      });
+
+      // The overlays' layers stay: their pins are what the search is about.
+      expect(
+        spec.layers.map((layer) => {
+          return layer.id;
+        })
+      ).not.toContain(level.layerId);
+      expect(spec.mapData).toEqual([]);
+      // The geometry stays, so clearing the search refetches nothing.
+      expect(
+        spec.sources.some((source) => {
+          return source.id === level.sourceId;
+        })
+      ).toBe(true);
+    }
+  });
+
   test('the legend names the level and credits GeoSampa', () => {
     expect(
       mapDescription({

@@ -1,3 +1,5 @@
+import * as React from 'react';
+
 import { OVERLAY_IDS, type OverlayId } from '@/config/overlays';
 import type { OverlayContract } from '@/data-gateway/schema';
 
@@ -167,3 +169,12 @@ export const createOverlaysStore = (
 
 /** The app's single overlays store, shared by `MapsView` and `MapPanel`. */
 export const overlaysStore = createOverlaysStore();
+
+/** The overlays' state, re-rendering as it changes. */
+export const useOverlays = () => {
+  return React.useSyncExternalStore(
+    overlaysStore.subscribe,
+    overlaysStore.getSnapshot,
+    overlaysStore.getServerSnapshot
+  );
+};

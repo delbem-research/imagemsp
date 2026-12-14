@@ -446,6 +446,38 @@ const buildAreaLayer = ({
 };
 
 /**
+ * The painted level's fill layer and its joins: the indicator's and, in 3D,
+ * the population's.
+ *
+ * @param params - What `buildAreaLayer` takes.
+ * @returns The area's entries for the spec's `layers` and `mapData`.
+ */
+const buildArea = (params: Parameters<typeof buildAreaLayer>[0]) => {
+  const { level, rows, extrusion } = params;
+  const areas = MAP_LEVELS[level];
+
+  return {
+    layers: [buildAreaLayer(params)],
+    mapData: [
+      // geovis MapDataRow is strictly `{ geometryId, value }` and its runtime
+      // schema sets `additionalProperties: false`. The derived row also carries
+      // `name`, `count` and `totalCount` for the tooltip, so those must be
+      // stripped here or the spec is rejected and the map never renders. The
+      // tooltip is unaffected: it reads the full rows.
+      {
+        mapDataId: areas.mapDataId,
+        mapId: areas.sourceId,
+        data: rows.map(({ geometryId, value }) => {
+          return { geometryId, value };
+        }),
+      },
+      // Only in 3D (see `buildExtrusion`).
+      ...extrusion.mapData,
+    ],
+  };
+};
+
+/**
  * Builds a GeoVis VisualizationSpec for rendering a choropleth map, including a
  * spec-driven hover tooltip on the area layer.
  *
@@ -484,6 +516,9 @@ const buildAreaLayer = ({
  * shared link switched on.
  * @param params.view - The "Visualização" choice and its 3D adjustments (see
  * `viewSettingsOf` and `buildExtrusion`).
+ * @param params.searching - Whether a search around a pin is shown: it draws
+ * on the basemap alone, so the area layer and its joins leave the spec. The
+ * sources stay, so clearing the search refetches no geometry.
  * @returns A complete VisualizationSpec for GeoVis rendering.
  */
 export const buildSpec = ({
@@ -494,6 +529,7 @@ export const buildSpec = ({
   overlays,
   control,
   view,
+  searching = false,
   ...indicator
 }: {
   data: MapsDataContract;
@@ -507,6 +543,7 @@ export const buildSpec = ({
   colors: string[];
   control: NonNullable<VisualizationSpec['control']>;
   view: ViewSettings;
+  searching?: boolean;
 }): VisualizationSpec => {
   const { level, note } = paintedLevelFor({ data, level: selectedLevel, year });
   const areas = MAP_LEVELS[level];
@@ -526,6 +563,24 @@ export const buildSpec = ({
     ages: indicator.ages,
   });
 
+  const area = searching
+    ? { layers: [], mapData: [] }
+    : buildArea({
+        data,
+        level,
+        year,
+        rows,
+        thresholds,
+        extrusion,
+        notes: [note, extrusion.note],
+        // The area legend credits the overlays to GeoSampa; a heatmap credits
+        // its own source in its own legend.
+        overlays: OVERLAYS.some((config) => {
+          return config.kind !== 'heatmap' && overlays.active[config.id];
+        }),
+        indicator,
+      });
+
   return {
     ...BASE_SPEC,
     view: {
@@ -544,41 +599,12 @@ export const buildSpec = ({
     },
     sources: [...LEVEL_SOURCES, ...overlayLayers.sources],
     layers: [
-      buildAreaLayer({
-        data,
-        level,
-        year,
-        rows,
-        thresholds,
-        extrusion,
-        notes: [note, extrusion.note],
-        // The area legend credits the overlays to GeoSampa; a heatmap credits
-        // its own source in its own legend.
-        overlays: OVERLAYS.some((config) => {
-          return config.kind !== 'heatmap' && overlays.active[config.id];
-        }),
-        indicator,
-      }),
+      ...area.layers,
       // Last, so the overlays draw above the area fill.
       ...overlayLayers.layers,
     ],
     control,
     images: overlayLayers.images,
-    mapData: [
-      // geovis MapDataRow is strictly `{ geometryId, value }` and its runtime
-      // schema sets `additionalProperties: false`. The derived row also carries
-      // `name`, `count` and `totalCount` for the tooltip, so those must be
-      // stripped here or the spec is rejected and the map never renders. The
-      // tooltip is unaffected: it reads the full rows.
-      {
-        mapDataId: areas.mapDataId,
-        mapId: areas.sourceId,
-        data: rows.map(({ geometryId, value }) => {
-          return { geometryId, value };
-        }),
-      },
-      // Only in 3D (see `buildExtrusion`).
-      ...extrusion.mapData,
-    ],
+    mapData: area.mapData,
   };
 };

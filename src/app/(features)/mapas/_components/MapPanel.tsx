@@ -1,4 +1,9 @@
-import { GeoVisCanvas, useGeoVis, useGeoVisMapMode } from '@ttoss/geovis';
+import {
+  GeoVisCanvas,
+  useGeoVis,
+  useGeoVisMapMode,
+  useGeoVisProximitySearch,
+} from '@ttoss/geovis';
 import { useGeovisWorkspace } from '@ttoss/geovis-workspace';
 import * as React from 'react';
 
@@ -7,6 +12,7 @@ import { isOverlayId, OVERLAYS } from '@/config/overlays';
 import { splitFromSearch } from './mapUrlState';
 import { overlaySpecId } from './overlays';
 import { overlaysStore } from './overlaysStore';
+import { searchStore } from './searchStore';
 
 /**
  * The workspace's `map` slot, replacing a default that is nothing but the same
@@ -22,7 +28,8 @@ import { overlaysStore } from './overlaysStore';
  * It relays the "Modo do mapa" state the same way: a link that asks for a split
  * map opens split, on its sides, and the sides chosen afterwards are written
  * to the store so the link carries them. Switching to the split map closes the
- * left sidebar, which would otherwise cover most of the left side.
+ * left sidebar, which would otherwise cover most of the left side. It relays
+ * whether a search around a pin is shown too.
  *
  * Overriding the slot gives up geovis-workspace's cold-start panel, which
  * covers the window before the first spec resolves. `MapsView` already holds
@@ -99,6 +106,13 @@ const MapPanel = () => {
     if (b) overlaysStore.prefetch(b);
     overlaysStore.setSplit({ a: a ?? null, b: b ?? null });
   }, [splitSides]);
+
+  // A search around a pin takes the area fill off the map, and clearing it
+  // brings the fill back (see `buildSpec`).
+  const searching = useGeoVisProximitySearch()?.origin != null;
+  React.useEffect(() => {
+    searchStore.set(searching);
+  }, [searching]);
 
   return <GeoVisCanvas style={{ width: '100%', height: '100%' }} />;
 };

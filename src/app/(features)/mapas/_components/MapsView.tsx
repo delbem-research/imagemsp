@@ -34,7 +34,8 @@ import {
 } from './mapSelection';
 import { buildSpec, viewSettingsOf } from './mapSpec';
 import NearbyServicesPanel from './NearbyServicesPanel';
-import { overlaysStore } from './overlaysStore';
+import { useOverlays } from './overlaysStore';
+import { useSearching } from './searchStore';
 import { useColorSettings } from './useColorSettings';
 import { useInitialMapUrlState, useMapUrlSync } from './useMapUrlState';
 import {
@@ -210,11 +211,10 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
    * Written by `MapPanel` when a layer toggle flips, and by the store's own
    * requests when they land (see `overlaysStore`).
    */
-  const overlays = React.useSyncExternalStore(
-    overlaysStore.subscribe,
-    overlaysStore.getSnapshot,
-    overlaysStore.getServerSnapshot
-  );
+  const overlays = useOverlays();
+
+  // Written by `MapPanel` as a search around a pin opens and clears.
+  const searching = useSearching();
 
   // The address follows the selection and the layers switched on.
   useMapUrlSync({
@@ -247,6 +247,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
       colors,
       control: layerControl,
       view: viewSettingsOf({ view, extrusionScale, pitch, bearing }),
+      searching,
     });
   }, [
     mapsData,
@@ -263,6 +264,7 @@ export const MapsView = ({ mapsData }: MapsViewProps) => {
     extrusionScale,
     pitch,
     bearing,
+    searching,
   ]);
 
   /*
