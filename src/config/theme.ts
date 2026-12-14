@@ -13,6 +13,10 @@ const config = defineConfig({
   globalCss: {
     html: {
       scrollBehavior: 'smooth',
+      // The header is fixed, so the page scrolls beneath it. Whatever the
+      // browser scrolls into view — the page Next.js lands on after a link,
+      // an `#anchor` — lines up below the header, not behind it.
+      scrollPaddingTop: '{sizes.header.height}',
     },
     /*
      * Text-size scaling — multiplies the browser's base font size so ALL rem
