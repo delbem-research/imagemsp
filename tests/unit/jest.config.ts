@@ -3,10 +3,10 @@ import { jestUnitConfig } from '@ttoss/config';
 const config = jestUnitConfig({
   coverageThreshold: {
     global: {
-      branches: 10,
-      functions: 10,
-      lines: 10,
-      statements: 10,
+      branches: 71,
+      functions: 88,
+      lines: 88,
+      statements: 88,
     },
   },
 });

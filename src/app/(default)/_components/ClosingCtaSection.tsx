@@ -38,13 +38,13 @@ const ClosingCtaSection = () => {
               textStyle="h2"
               color="text.onDark"
             >
-              Explore o atlas.
+              Explore o mapa.
             </Text>
             <Text textStyle="lead" color="text.onDarkBody" maxW="52ch">
-              Dados territoriais sobre envelhecimento em São Paulo, organizados
-              para facilitar compreensão, pesquisa e políticas públicas.
-              Construído com fontes abertas e documentado para uso em análise,
-              educação e planejamento.
+              Construído com fontes abertas, abrange dados territoriais sobre
+              envelhecimento em São Paulo, organizados para facilitar
+              compreensão, pesquisa, ações intra e intersetoriais, planejamento
+              e implementação de políticas públicas.
             </Text>
           </Stack>
 

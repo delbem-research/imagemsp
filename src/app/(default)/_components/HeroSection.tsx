@@ -1,4 +1,5 @@
 import { Box, Flex, Stack, Text } from '@chakra-ui/react';
+import NextLink from 'next/link';
 
 import { DecorativeHeroMap } from '../../../components/decorative-hero-map/DecorativeHeroMap';
 import Container from '../../../components/ui/Container';
@@ -58,9 +59,10 @@ const HeroSection = () => {
             </Stack>
 
             <Text textStyle="lead" color="text.secondary" maxW="44ch">
-              O IMAGEM:SP conecta dados públicos, indicadores urbanos e leitura
-              territorial para apoiar pesquisa, planejamento e políticas
-              públicas sobre envelhecimento.
+              O IMAGEM:SP conecta dados públicos e indicadores urbanos,
+              permitindo uma leitura territorial para apoiar a pesquisa, o
+              planejamento e a implementação de políticas públicas sobre
+              envelhecimento.
             </Text>
 
             <Flex
@@ -88,9 +90,16 @@ const HeroSection = () => {
             justifyContent="center"
             minW={0}
           >
-            <DecorativeHeroMap
-              style={{ display: 'block', height: '100%', width: 'auto' }}
-            />
+            {/* A pointer shortcut to the map. "Explorar o mapa" is the same
+                link for keyboards and screen readers, so this one stays out
+                of the tab order and the accessibility tree. */}
+            <Box asChild display="block" h="100%">
+              <NextLink href="/mapas" aria-hidden="true" tabIndex={-1}>
+                <DecorativeHeroMap
+                  style={{ display: 'block', height: '100%', width: 'auto' }}
+                />
+              </NextLink>
+            </Box>
           </Box>
         </Flex>
       </Container>

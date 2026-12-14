@@ -14,7 +14,7 @@ const TRUST_POINTS = [
     id: 'documented',
     label: 'Indicadores documentados.',
     detail:
-      'Cada indicador tem definição, fórmula e contexto de interpretação.',
+      'Cada indicador tem definição, fórmula de cálculo e contexto de interpretação.',
   },
   {
     id: 'updates',
@@ -66,7 +66,7 @@ const DataTrustSection = () => {
             </Stack>
 
             <Text textStyle="body" color="text.secondary" maxW="48ch">
-              Cada indicador deve informar fonte, ano, unidade territorial e
+              Cada indicador deve informar autor, ano, unidade territorial e
               limitações de interpretação. Transparência é parte do produto, não
               um adendo.
             </Text>

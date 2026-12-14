@@ -1,47 +1,7 @@
 import { Box, Stack, Text } from '@chakra-ui/react';
 
 import Container from '../../../../components/ui/Container';
-
-type Prefix = {
-  id: string;
-  tag: string;
-  description: string;
-};
-
-const PREFIXES: Prefix[] = [
-  {
-    id: 'dados',
-    tag: '[DADOS]',
-    description:
-      'dúvidas sobre fontes, indicadores, metodologia, atualização ou correções',
-  },
-  {
-    id: 'parceria',
-    tag: '[PARCERIA]',
-    description: 'propostas de colaboração institucional, acadêmica ou técnica',
-  },
-  {
-    id: 'imprensa',
-    tag: '[IMPRENSA]',
-    description:
-      'entrevistas, informações públicas ou solicitações de comunicação',
-  },
-  {
-    id: 'acessibilidade',
-    tag: '[ACESSIBILIDADE]',
-    description: 'barreiras de acesso, leitura, navegação ou uso do site',
-  },
-  {
-    id: 'oportunidades',
-    tag: '[OPORTUNIDADES]',
-    description: 'dúvidas sobre vagas, bolsas ou formas de colaboração',
-  },
-  {
-    id: 'geral',
-    tag: '[GERAL]',
-    description: 'outros assuntos relacionados ao projeto',
-  },
-];
+import { SUBJECT_PREFIXES } from '../../../../config/contact';
 
 /**
  * Contact page subject prefix list — guides users to use the right prefix
@@ -77,7 +37,7 @@ const SubjectPrefixList = () => {
           </Stack>
 
           <Stack as="ul" gap={3} listStyleType="none" p={0} m={0}>
-            {PREFIXES.map((prefix) => {
+            {SUBJECT_PREFIXES.map((prefix) => {
               return (
                 <Box
                   as="li"

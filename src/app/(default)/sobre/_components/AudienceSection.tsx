@@ -17,9 +17,9 @@ const AUDIENCES: AudienceCard[] = [
   },
   {
     id: 'managers',
-    title: 'Gestores públicos',
+    title: 'Gestores e profissionais',
     description:
-      'Para comparar regiões, identificar lacunas e acompanhar prioridades.',
+      'Para quem planeja ou atua em saúde, assistência, urbanismo e outros setores ligados ao envelhecimento: comparar regiões, identificar lacunas e acompanhar prioridades.',
   },
   {
     id: 'researchers',

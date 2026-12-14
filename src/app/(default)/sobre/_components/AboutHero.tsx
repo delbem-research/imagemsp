@@ -6,7 +6,10 @@ import CtaLink from '../../../../components/ui/CtaLink';
 const METADATA = [
   { label: 'Cidade', value: 'São Paulo' },
   { label: 'Tema', value: 'Envelhecimento e território' },
-  { label: 'Uso', value: 'Pesquisa, planejamento e compreensão pública' },
+  {
+    label: 'Uso',
+    value: 'Pesquisa, planejamento, políticas públicas e compreensão social',
+  },
   { label: 'Acesso', value: 'Plataforma web pública' },
 ] as const;
 

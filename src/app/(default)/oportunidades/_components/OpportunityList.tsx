@@ -3,14 +3,15 @@ import { Box, Flex, Stack, Text } from '@chakra-ui/react';
 import Container from '../../../../components/ui/Container';
 import CtaLink from '../../../../components/ui/CtaLink';
 import Section from '../../../../components/ui/Section';
+import { mailtoHref } from '../../../../config/contact';
 import { OPPORTUNITIES, type Opportunity } from '../_data/opportunities';
 
-const CONTACT_EMAIL = 'contato-imagemsp@usp.br';
-
 const applyMailto = (opp: Opportunity) => {
-  const subject = encodeURIComponent(`[Candidatura] ${opp.title}`);
-  const email = opp.contactEmail ?? CONTACT_EMAIL;
-  return `mailto:${email}?subject=${subject}`;
+  return mailtoHref({
+    prefix: 'oportunidades',
+    detail: `Candidatura: ${opp.title}`,
+    to: opp.contactEmail,
+  });
 };
 
 const STATUS_LABELS: Record<Opportunity['status'], string> = {
@@ -191,7 +192,10 @@ const OpportunityList = () => {
                   align={{ base: 'flex-start', sm: 'center' }}
                 >
                   <CtaLink
-                    href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('[Interesse] IMAGEM:SP')}`}
+                    href={mailtoHref({
+                      prefix: 'oportunidades',
+                      detail: 'Interesse',
+                    })}
                   >
                     Enviar email de interesse
                   </CtaLink>
