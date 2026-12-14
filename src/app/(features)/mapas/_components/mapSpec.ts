@@ -69,6 +69,32 @@ const LEVEL_SOURCES = MAP_LEVEL_IDS.map((id) => {
   return { id: sourceId, type: 'geojson' as const, data: geojson };
 });
 
+/**
+ * What the map draws under the "Indicador" menu's "Nenhum" in place of the
+ * area layer: the city's outline, so the basemap still shows where São Paulo
+ * ends. Its source joins the spec only then, so a painted map never downloads
+ * it (see `scripts/generateCityOutline.ts`).
+ */
+const CITY_OUTLINE = {
+  sources: [
+    {
+      id: 'sp-municipio',
+      type: 'geojson' as const,
+      data: '/municipio-sp.geojson',
+    },
+  ],
+  layers: [
+    {
+      id: 'sp-municipio-outline',
+      sourceId: 'sp-municipio',
+      geometry: 'line' as const,
+      // The darkest step of the default blue ramp, as the areas' darkest class.
+      paint: { lineColor: '#08306B', lineWidth: 2 },
+    },
+  ],
+  mapData: [],
+};
+
 /** How long the camera eases between pitches and bearings, in milliseconds. */
 const CAMERA_ANGLE_TRANSITION_MS = 600;
 
@@ -450,13 +476,15 @@ const buildAreaLayer = ({
  * the population's.
  *
  * @param params - What `buildAreaLayer` takes.
- * @returns The area's entries for the spec's `layers` and `mapData`.
+ * @returns The area's entries for the spec's `sources` (none: its level's
+ * source is always there), `layers` and `mapData`.
  */
 const buildArea = (params: Parameters<typeof buildAreaLayer>[0]) => {
   const { level, rows, extrusion } = params;
   const areas = MAP_LEVELS[level];
 
   return {
+    sources: [],
     layers: [buildAreaLayer(params)],
     mapData: [
       // geovis MapDataRow is strictly `{ geometryId, value }` and its runtime
@@ -517,8 +545,8 @@ const buildArea = (params: Parameters<typeof buildAreaLayer>[0]) => {
  * @param params.view - The "Visualização" choice and its 3D adjustments (see
  * `viewSettingsOf` and `buildExtrusion`).
  * @param params.painted - Whether the indicator paints the areas: under the
- * "Indicador" menu's "Nenhum" the map shows the basemap and the layers alone,
- * so the area layer and its joins leave the spec. The sources stay, so picking
+ * "Indicador" menu's "Nenhum" the map shows the basemap, the city's outline
+ * and the layers alone, so the area layer and its joins leave the spec. The sources stay, so picking
  * an indicator again refetches no geometry.
  * @returns A complete VisualizationSpec for GeoVis rendering.
  */
@@ -580,7 +608,7 @@ export const buildSpec = ({
         }),
         indicator,
       })
-    : { layers: [], mapData: [] };
+    : CITY_OUTLINE;
 
   return {
     ...BASE_SPEC,
@@ -598,7 +626,7 @@ export const buildSpec = ({
       ...extrusion.angles,
       cameraAngleTransitionMs: CAMERA_ANGLE_TRANSITION_MS,
     },
-    sources: [...LEVEL_SOURCES, ...overlayLayers.sources],
+    sources: [...LEVEL_SOURCES, ...area.sources, ...overlayLayers.sources],
     layers: [
       ...area.layers,
       // Last, so the overlays draw above the area fill.

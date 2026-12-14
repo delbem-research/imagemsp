@@ -281,11 +281,16 @@ describe('health levels — the map', () => {
     });
   });
 
-  test('"Nenhum" takes the area fill off the map, in 2D and 3D', () => {
+  test('"Nenhum" swaps the area fill for the city outline, in 2D and 3D', () => {
     const level = MAP_LEVELS['supervisao-saude'];
-
-    for (const view of ['2d', '3d'] as const) {
-      const spec = buildSpec({
+    const specFor = ({
+      painted,
+      view,
+    }: {
+      painted: boolean;
+      view: '2d' | '3d';
+    }) => {
+      return buildSpec({
         data: contract(),
         level: 'supervisao-saude',
         category: 'cumulative-total',
@@ -293,12 +298,27 @@ describe('health levels — the map', () => {
         year: 2025,
         zoom: 10,
         overlays: { active: {}, data: {} } as never,
-        painted: false,
+        painted,
         ages: [],
         colors: ['#000', '#111', '#222', '#333', '#444', '#555', '#666'],
         control: { items: [] } as never,
         view: { view, extrusionScale: 1, pitch: 45, bearing: 0 },
       });
+    };
+    // The outline's line layer, found by the file its source serves.
+    const outlineOf = (spec: ReturnType<typeof buildSpec>) => {
+      const source = spec.sources.find((candidate) => {
+        return (
+          'data' in candidate && candidate.data === '/municipio-sp.geojson'
+        );
+      });
+      return spec.layers.find((layer) => {
+        return layer.sourceId === source?.id && layer.geometry === 'line';
+      });
+    };
+
+    for (const view of ['2d', '3d'] as const) {
+      const spec = specFor({ painted: false, view });
 
       // The overlays' layers stay: they are what the reader looks at then.
       expect(
@@ -307,12 +327,15 @@ describe('health levels — the map', () => {
         })
       ).not.toContain(level.layerId);
       expect(spec.mapData).toEqual([]);
+      expect(outlineOf(spec)).toBeDefined();
       // The geometry stays, so picking an indicator again refetches nothing.
       expect(
         spec.sources.some((source) => {
           return source.id === level.sourceId;
         })
       ).toBe(true);
+      // An indicator paints the city's shape itself: no outline, no download.
+      expect(outlineOf(specFor({ painted: true, view }))).toBeUndefined();
     }
   });
 
