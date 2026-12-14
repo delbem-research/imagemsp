@@ -25,7 +25,7 @@ export const REVEAL_QUESTIONS: QuestionCard[] = [
   },
   {
     question:
-      'Onde serviços e infraestrutura não acompanham as necessidades da população idosa?',
+      'Onde serviços e infraestrutura respondem mais ou menos às diversas necessidades da população idosa?',
     description:
       'Relacione população, cuidado prestado, condições de mobilidade e infraestrutura urbana.',
     accent: 2,
