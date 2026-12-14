@@ -66,11 +66,11 @@ Use readStatic\* for file-backed reads.
 
 Use Static\*Source for source-native types.
 
-Use manifest as the entry point for dataset discovery.
+Use `public/dataset_catalogue.json` as the entry point for dataset discovery.
 
 ## Review checklist
 
-A new file must be listed in manifest.
+A new file must be listed in `public/dataset_catalogue.json`.
 
 A new dataset must include source metadata.
 

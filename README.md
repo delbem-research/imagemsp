@@ -44,13 +44,13 @@ Prerequisites: the Node version in `package.json` `engines`, and pnpm.
 pnpm install
 pnpm dev          # development server
 pnpm build        # production build
-pnpm run i18n     # extract and compile messages (i18n/)
+pnpm run i18n     # compile pt-BR messages for the @ttoss packages (runs on install)
 ```
 
 ### Conventions
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/). The husky `commit-msg` hook runs commitlint, and the `pre-commit` hook runs lint-staged on the staged diff.
-- Code, comments and `defaultMessage`s are written in English. The UI ships in pt-BR through `i18n/`.
+- Code, comments and docs are written in English. The UI text is written in pt-BR in the source, and `i18n/` translates only the `@ttoss/*` packages' strings.
 - Use arrow functions, never classes. A function that takes more than one parameter takes them as one object.
 
 ## Quality

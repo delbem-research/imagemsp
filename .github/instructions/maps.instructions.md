@@ -1,5 +1,5 @@
 ---
-applyTo: 'mapas/**'
+applyTo: 'src/app/(features)/mapas/**,src/components/map/**'
 description: Maps visualization development
 ---
 
